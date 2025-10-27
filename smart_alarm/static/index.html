@@ -2,110 +2,243 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <title>創意智慧鬧鐘設定面板</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>創意智慧鬧鐘控制台</title>
   <style>
-    body { font-family: "Segoe UI", "Microsoft JhengHei", sans-serif; margin: 24px; background: #f4f6f9; color: #1f2933; }
-    h1 { margin-bottom: 8px; }
-    section { background: #ffffff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    label { display: block; margin-top: 8px; font-weight: 600; }
-    input, select, button { padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; width: 100%; box-sizing: border-box; margin-top: 4px; }
-    button { background: #2563eb; color: #fff; cursor: pointer; border: none; margin-top: 12px; }
+    :root { color-scheme: light; }
+    body {
+      font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+      margin: 0;
+      background: #f4f6f9;
+      color: #1f2933;
+    }
+    .page-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.75rem;
+      text-align: center;
+    }
+    p.lead {
+      margin: 0 0 18px;
+      text-align: center;
+      line-height: 1.5;
+      font-size: 1rem;
+    }
+    section {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    section h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+    }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input, select, button {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 6px;
+      font-size: 1rem;
+      background: #fff;
+    }
+    input:focus, select:focus, button:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+      border: none;
+      margin-top: 14px;
+      font-weight: 600;
+      transition: background 0.2s ease;
+    }
+    button:hover { background: #1d4ed8; }
     button.secondary { background: #64748b; }
+    button.secondary:hover { background: #475569; }
     button.danger { background: #dc2626; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
-    th { background: #f1f5f9; }
-    .weekday-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .weekday-group label { display: flex; align-items: center; font-weight: 400; }
-    .weekday-group input { width: auto; margin-right: 4px; }
-    pre { background: #0f172a; color: #f8fafc; padding: 8px; border-radius: 6px; overflow-x: auto; }
+    button.danger:hover { background: #b91c1c; }
+    .button-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .weekday-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .weekday-group label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .weekday-group input {
+      width: auto;
+      margin: 0;
+    }
+    .table-responsive {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 12px;
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+      background: #ffffff;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    .file-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5rem; }
+      p.lead { font-size: 0.95rem; }
+      section { padding: 16px; margin-bottom: 14px; }
+      input, select, button { font-size: 0.95rem; padding: 11px; }
+      th, td { font-size: 0.9rem; }
+    }
+
+    @media (min-width: 601px) {
+      .button-row { flex-direction: row; }
+      .button-row button { flex: 1; }
+      .file-input-group { flex-direction: row; align-items: center; }
+      .file-input-group > * { flex: 1; }
+      .file-input-group button { flex: 0 0 160px; margin-top: 0; }
+    }
   </style>
 </head>
 <body>
-  <h1>創意智慧鬧鐘</h1>
-  <p>透過此控制台設定鬧鐘時間、上傳音效與查看裝置狀態。</p>
+  <div class="page-container">
+    <h1>創意智慧鬧鐘</h1>
+    <p class="lead">透過手機或電腦設定鬧鐘、管理鈴聲，並檢視裝置狀態。</p>
 
-  <section id="status-panel">
-    <h2>即時狀態</h2>
-    <p><strong>時間：</strong><span id="status-time">--</span></p>
-    <p><strong>日期：</strong><span id="status-date">--</span> (<span id="status-weekday">--</span>)</p>
-    <p><strong>IP 位址：</strong><span id="status-ip">--</span></p>
-    <p><strong>環境資訊：</strong><span id="status-env">--</span></p>
-    <p><strong>音檔狀態：</strong><span id="status-audio">尚未上傳</span></p>
-    <div>
-      <button id="btn-stop" class="danger">停止鬧鐘</button>
-      <button id="btn-snooze" class="secondary">貪睡 5 分鐘</button>
-    </div>
-  </section>
-
-  <section id="alarm-form-section">
-    <h2>新增鬧鐘</h2>
-    <form id="alarm-form">
-      <label>時間 (12 小時制)
-        <input type="time" id="alarm-time" required>
-      </label>
-      <label>標籤
-        <input type="text" id="alarm-label" placeholder="例如：晨間運動" maxlength="20">
-      </label>
-      <label>重複模式
-        <select id="alarm-repeat">
-          <option value="once">只響一次</option>
-          <option value="daily">每天</option>
-          <option value="weekday">週一至週五</option>
-          <option value="weekend">週末</option>
-          <option value="custom">自訂星期</option>
-        </select>
-      </label>
-      <div id="weekday-selector" style="display:none;">
-        <span>選擇星期：</span>
-        <div class="weekday-group">
-          <label><input type="checkbox" value="0">一</label>
-          <label><input type="checkbox" value="1">二</label>
-          <label><input type="checkbox" value="2">三</label>
-          <label><input type="checkbox" value="3">四</label>
-          <label><input type="checkbox" value="4">五</label>
-          <label><input type="checkbox" value="5">六</label>
-          <label><input type="checkbox" value="6">日</label>
-        </div>
+    <section id="status-panel">
+      <h2>即時狀態</h2>
+      <p><strong>時間：</strong><span id="status-time">--</span></p>
+      <p><strong>日期：</strong><span id="status-date">--</span> (<span id="status-weekday">--</span>)</p>
+      <p><strong>IP 位址：</strong><span id="status-ip">--</span></p>
+      <p><strong>環境資訊：</strong><span id="status-env">--</span></p>
+      <p><strong>音檔狀態：</strong><span id="status-audio">尚未上傳</span></p>
+      <div class="button-row">
+        <button id="btn-stop" class="danger">停止鬧鐘</button>
+        <button id="btn-snooze" class="secondary">貪睡 5 分鐘</button>
       </div>
-      <label>音量 (0.0 ~ 1.0)
-        <input type="number" id="alarm-volume" min="0" max="1" step="0.1" value="1.0">
-      </label>
-      <button type="submit">新增鬧鐘</button>
-    </form>
-  </section>
+    </section>
 
-  <section id="alarm-list-section">
-    <h2>已設定的鬧鐘</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>時間</th>
-          <th>重複</th>
-          <th>標籤</th>
-          <th>狀態</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody id="alarm-table-body">
-      </tbody>
-    </table>
-  </section>
+    <section id="alarm-form-section">
+      <h2>新增鬧鐘</h2>
+      <form id="alarm-form">
+        <label>時間 (24 小時制)
+          <input type="time" id="alarm-time" required>
+        </label>
+        <label>標籤
+          <input type="text" id="alarm-label" placeholder="例如：晨間運動" maxlength="20">
+        </label>
+        <label>重複模式
+          <select id="alarm-repeat">
+            <option value="once">只響一次</option>
+            <option value="daily">每天</option>
+            <option value="weekday">週一至週五</option>
+            <option value="weekend">週末</option>
+            <option value="custom">自訂星期</option>
+          </select>
+        </label>
+        <div id="weekday-selector" style="display:none;">
+          <span>選擇星期：</span>
+          <div class="weekday-group">
+            <label><input type="checkbox" value="0">一</label>
+            <label><input type="checkbox" value="1">二</label>
+            <label><input type="checkbox" value="2">三</label>
+            <label><input type="checkbox" value="3">四</label>
+            <label><input type="checkbox" value="4">五</label>
+            <label><input type="checkbox" value="5">六</label>
+            <label><input type="checkbox" value="6">日</label>
+          </div>
+        </div>
+        <label>音量 (0.0 ~ 1.0)
+          <input type="number" id="alarm-volume" min="0" max="1" step="0.1" value="1.0">
+        </label>
+        <button type="submit">新增鬧鐘</button>
+      </form>
+    </section>
 
-  <!-- <section id="audio-upload-section">
-    <h2>上傳鬧鐘音效</h2>
-    <p>請先透過電腦將 MP3 轉為 16-bit little-endian 單聲道 PCM，再上傳 RAW/PCM 檔案。</p>
-    <div>
-      <label>選擇檔案
+    <section id="alarm-list-section">
+      <h2>已設定的鬧鐘</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>重複</th>
+              <th>標籤</th>
+              <th>狀態</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="alarm-table-body">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="audio-upload-section">
+      <h2>上傳鬧鐘音效</h2>
+      <p>請先在電腦將 MP3 轉成 16-bit little-endian 單聲道 PCM，再上傳 RAW/PCM 檔案。</p>
+      <div class="file-input-group">
         <input type="file" id="audio-file" accept=".raw,.pcm,.wav" required>
-      </label>
-      <button id="btn-upload">上傳音檔</button>
-    </div>
-    <details>
-      <summary>如何使用 ffmpeg 轉檔？</summary>
-      <pre>ffmpeg -i input.mp3 -f s16le -acodec pcm_s16le -ac 1 -ar 16000 alarm_sound.raw</pre>
-    </details>
-  </section> -->
+        <button id="btn-upload">上傳音檔</button>
+      </div>
+      <details>
+        <summary>如何使用 ffmpeg 轉檔？</summary>
+        <pre>ffmpeg -i input.mp3 -f s16le -acodec pcm_s16le -ac 1 -ar 16000 alarm_sound.raw</pre>
+      </details>
+    </section>
+  </div>
 
   <script>
     const statusTime = document.getElementById("status-time");
@@ -155,7 +288,7 @@
       if (res.ok) {
         refreshStatus();
       } else {
-        alert("刪除失敗。");
+        alert("刪除失敗，請稍後再試。");
       }
     }
 
@@ -197,7 +330,7 @@
         fileInput.value = "";
         refreshStatus();
       } else {
-        alert("上傳失敗，請重試。");
+        alert("上傳失敗，請確認網路後重試。");
       }
     });
 
@@ -213,7 +346,7 @@
         if (data.environment.temperature !== null && data.environment.humidity !== null) {
           statusEnv.textContent = `${data.environment.temperature.toFixed(1)}°C / ${data.environment.humidity.toFixed(0)}%`;
         } else {
-          statusEnv.textContent = "量測中...";
+          statusEnv.textContent = "感測中...";
         }
         statusAudio.textContent = data.audio_exists ? `檔案：${data.audio_file}` : "尚未上傳";
         renderAlarmTable(data.alarms, data.active_alarm);
