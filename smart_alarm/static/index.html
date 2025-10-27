@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>創意智慧鬧鐘設定面板</title>
+  <style>
+    body { font-family: "Segoe UI", "Microsoft JhengHei", sans-serif; margin: 24px; background: #f4f6f9; color: #1f2933; }
+    h1 { margin-bottom: 8px; }
+    section { background: #ffffff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    label { display: block; margin-top: 8px; font-weight: 600; }
+    input, select, button { padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; width: 100%; box-sizing: border-box; margin-top: 4px; }
+    button { background: #2563eb; color: #fff; cursor: pointer; border: none; margin-top: 12px; }
+    button.secondary { background: #64748b; }
+    button.danger { background: #dc2626; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: #f1f5f9; }
+    .weekday-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .weekday-group label { display: flex; align-items: center; font-weight: 400; }
+    .weekday-group input { width: auto; margin-right: 4px; }
+    pre { background: #0f172a; color: #f8fafc; padding: 8px; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>創意智慧鬧鐘</h1>
+  <p>透過此控制台設定鬧鐘時間、上傳音效與查看裝置狀態。</p>
+
+  <section id="status-panel">
+    <h2>即時狀態</h2>
+    <p><strong>時間：</strong><span id="status-time">--</span></p>
+    <p><strong>日期：</strong><span id="status-date">--</span> (<span id="status-weekday">--</span>)</p>
+    <p><strong>IP 位址：</strong><span id="status-ip">--</span></p>
+    <p><strong>環境資訊：</strong><span id="status-env">--</span></p>
+    <p><strong>音檔狀態：</strong><span id="status-audio">尚未上傳</span></p>
+    <div>
+      <button id="btn-stop" class="danger">停止鬧鐘</button>
+      <button id="btn-snooze" class="secondary">貪睡 5 分鐘</button>
+    </div>
+  </section>
+
+  <section id="alarm-form-section">
+    <h2>新增鬧鐘</h2>
+    <form id="alarm-form">
+      <label>時間 (12 小時制)
+        <input type="time" id="alarm-time" required>
+      </label>
+      <label>標籤
+        <input type="text" id="alarm-label" placeholder="例如：晨間運動" maxlength="20">
+      </label>
+      <label>重複模式
+        <select id="alarm-repeat">
+          <option value="once">只響一次</option>
+          <option value="daily">每天</option>
+          <option value="weekday">週一至週五</option>
+          <option value="weekend">週末</option>
+          <option value="custom">自訂星期</option>
+        </select>
+      </label>
+      <div id="weekday-selector" style="display:none;">
+        <span>選擇星期：</span>
+        <div class="weekday-group">
+          <label><input type="checkbox" value="0">一</label>
+          <label><input type="checkbox" value="1">二</label>
+          <label><input type="checkbox" value="2">三</label>
+          <label><input type="checkbox" value="3">四</label>
+          <label><input type="checkbox" value="4">五</label>
+          <label><input type="checkbox" value="5">六</label>
+          <label><input type="checkbox" value="6">日</label>
+        </div>
+      </div>
+      <label>音量 (0.0 ~ 1.0)
+        <input type="number" id="alarm-volume" min="0" max="1" step="0.1" value="1.0">
+      </label>
+      <button type="submit">新增鬧鐘</button>
+    </form>
+  </section>
+
+  <section id="alarm-list-section">
+    <h2>已設定的鬧鐘</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>時間</th>
+          <th>重複</th>
+          <th>標籤</th>
+          <th>狀態</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="alarm-table-body">
+      </tbody>
+    </table>
+  </section>
+
+  <!-- <section id="audio-upload-section">
+    <h2>上傳鬧鐘音效</h2>
+    <p>請先透過電腦將 MP3 轉為 16-bit little-endian 單聲道 PCM，再上傳 RAW/PCM 檔案。</p>
+    <div>
+      <label>選擇檔案
+        <input type="file" id="audio-file" accept=".raw,.pcm,.wav" required>
+      </label>
+      <button id="btn-upload">上傳音檔</button>
+    </div>
+    <details>
+      <summary>如何使用 ffmpeg 轉檔？</summary>
+      <pre>ffmpeg -i input.mp3 -f s16le -acodec pcm_s16le -ac 1 -ar 16000 alarm_sound.raw</pre>
+    </details>
+  </section> -->
+
+  <script>
+    const statusTime = document.getElementById("status-time");
+    const statusDate = document.getElementById("status-date");
+    const statusWeekday = document.getElementById("status-weekday");
+    const statusIp = document.getElementById("status-ip");
+    const statusEnv = document.getElementById("status-env");
+    const statusAudio = document.getElementById("status-audio");
+    const alarmTableBody = document.getElementById("alarm-table-body");
+    const alarmForm = document.getElementById("alarm-form");
+    const weekdaySelector = document.getElementById("weekday-selector");
+
+    document.getElementById("alarm-repeat").addEventListener("change", (evt) => {
+      weekdaySelector.style.display = evt.target.value === "custom" ? "block" : "none";
+    });
+
+    alarmForm.addEventListener("submit", async (evt) => {
+      evt.preventDefault();
+      const timeValue = document.getElementById("alarm-time").value;
+      const label = document.getElementById("alarm-label").value;
+      const repeat = document.getElementById("alarm-repeat").value;
+      const volume = parseFloat(document.getElementById("alarm-volume").value || "1");
+      const weekdays = Array.from(weekdaySelector.querySelectorAll("input:checked")).map((el) => parseInt(el.value, 10));
+
+      const payload = { time: timeValue, label, repeat, volume };
+      if (repeat === "custom") {
+        payload.weekdays = weekdays;
+      }
+
+      const res = await fetch("/api/alarms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        alarmForm.reset();
+        weekdaySelector.style.display = "none";
+        refreshStatus();
+      } else {
+        alert("新增失敗，請檢查輸入格式。");
+      }
+    });
+
+    async function deleteAlarm(id) {
+      if (!confirm("確認刪除此鬧鐘？")) return;
+      const res = await fetch("/api/alarms/" + id, { method: "DELETE" });
+      if (res.ok) {
+        refreshStatus();
+      } else {
+        alert("刪除失敗。");
+      }
+    }
+
+    document.getElementById("btn-stop").addEventListener("click", async () => {
+      await fetch("/api/control/stop", { method: "POST" });
+      refreshStatus();
+    });
+
+    document.getElementById("btn-snooze").addEventListener("click", async () => {
+      await fetch("/api/control/snooze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ minutes: 5 }),
+      });
+      refreshStatus();
+    });
+
+    document.getElementById("btn-upload").addEventListener("click", async () => {
+      const fileInput = document.getElementById("audio-file");
+      if (!fileInput.files.length) {
+        alert("請先選取檔案。");
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const headers = {
+        "Content-Type": "application/octet-stream",
+        "X-Filename": file.name || "alarm_sound.raw",
+      };
+
+      const res = await fetch("/api/audio", {
+        method: "POST",
+        headers,
+        body: file,
+      });
+
+      if (res.ok) {
+        alert("音檔已上傳！");
+        fileInput.value = "";
+        refreshStatus();
+      } else {
+        alert("上傳失敗，請重試。");
+      }
+    });
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/api/status");
+        if (!res.ok) throw new Error("status failed");
+        const data = await res.json();
+        statusTime.textContent = data.time.time;
+        statusDate.textContent = data.time.date;
+        statusWeekday.textContent = data.time.weekday;
+        statusIp.textContent = data.wifi_ip || "未連線";
+        if (data.environment.temperature !== null && data.environment.humidity !== null) {
+          statusEnv.textContent = `${data.environment.temperature.toFixed(1)}°C / ${data.environment.humidity.toFixed(0)}%`;
+        } else {
+          statusEnv.textContent = "量測中...";
+        }
+        statusAudio.textContent = data.audio_exists ? `檔案：${data.audio_file}` : "尚未上傳";
+        renderAlarmTable(data.alarms, data.active_alarm);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderAlarmTable(alarms, activeId) {
+      alarmTableBody.innerHTML = "";
+      if (!alarms.length) {
+        alarmTableBody.innerHTML = "<tr><td colspan='5'>尚未設定鬧鐘。</td></tr>";
+        return;
+      }
+      for (const alarm of alarms) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${pad(alarm.hour)}:${pad(alarm.minute)}</td>
+          <td>${formatRepeat(alarm.repeat, alarm.weekdays)}</td>
+          <td>${alarm.label || "-"}</td>
+          <td>${alarm.enabled ? (alarm.id === activeId ? "響鈴中" : "待命") : "停用"}</td>
+          <td><button class="danger" onclick="deleteAlarm('${alarm.id}')">刪除</button></td>
+        `;
+        alarmTableBody.appendChild(tr);
+      }
+    }
+
+    function pad(num) {
+      return num.toString().padStart(2, "0");
+    }
+
+    function formatRepeat(repeat, weekdays = []) {
+      switch (repeat) {
+        case "once": return "一次";
+        case "daily": return "每天";
+        case "weekday": return "週一～週五";
+        case "weekend": return "週末";
+        case "custom": return "自訂 (" + weekdays.join(",") + ")";
+        default: return repeat;
+      }
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 5000);
+
+    // 將刪除函式掛到全域範圍供 onclick 呼叫
+    window.deleteAlarm = deleteAlarm;
+  </script>
+</body>
+</html>
